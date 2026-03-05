@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>75toFit — Análisis Completo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --coral: #E8736A;
+  --coral-light: #f4a29c;
+  --green: #4CAF50;
+  --green-dark: #388E3C;
+  --navy: #1a2332;
+  --navy-light: #243044;
+  --bg: #f7f5f2;
+  --card: #ffffff;
+  --text: #2c2c2c;
+  --text-muted: #6b7280;
+  --orange: #f59e0b;
+  --red: #ef4444;
+  --gray-badge: #9ca3af;
+  --radius: 16px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 6px 16px rgba(0,0,0,0.04);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.08), 0 16px 40px rgba(0,0,0,0.06);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(26,35,50,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 0 1.5rem;
+}
+nav .nav-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; gap: 1rem;
+  height: 56px; overflow-x: auto;
+  scrollbar-width: none;
+}
+nav .nav-inner::-webkit-scrollbar { display: none; }
+nav a {
+  color: rgba(255,255,255,0.6); text-decoration: none;
+  font-size: 0.82rem; font-weight: 500;
+  white-space: nowrap; padding: 6px 12px;
+  border-radius: 8px; transition: all 0.2s;
+  letter-spacing: 0.01em;
+}
+nav a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+nav .logo {
+  font-weight: 700; font-size: 1rem;
+  color: var(--coral); margin-right: 1rem;
+  flex-shrink: 0;
+}
+
+/* HERO */
+.hero {
+  background: var(--navy);
+  padding: 5rem 1.5rem 4rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(232,115,106,0.15) 0%, transparent 60%);
+}
+.hero * { position: relative; z-index: 1; }
+.hero h1 {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  color: #fff; font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.hero h1 span { color: var(--coral); }
+.hero p {
+  color: rgba(255,255,255,0.55);
+  font-size: 1.1rem; margin-top: 1rem;
+  max-width: 600px; margin-inline: auto;
+}
+
+/* LAYOUT */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+section { padding: 4rem 0; }
+.section-title {
+  font-size: 1.6rem; font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+}
+.section-subtitle {
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+  font-size: 0.95rem;
+}
+
+/* CARDS */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(0,0,0,0.04);
+}
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+.card h3 {
+  font-size: 1.05rem; font-weight: 600;
+  margin-bottom: 0.75rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.card ul { list-style: none; padding: 0; }
+.card li {
+  padding: 0.35rem 0;
+  font-size: 0.9rem;
+  color: var(--text);
+  display: flex; align-items: flex-start; gap: 0.4rem;
+}
+.card li::before {
+  content: '›';
+  color: var(--coral);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* BADGES */
+.badge {
+  display: inline-block;
+  font-size: 0.7rem; font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 100px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.badge-alta { background: #fee2e2; color: #b91c1c; }
+.badge-media { background: #fef3c7; color: #92400e; }
+.badge-baja { background: #f3f4f6; color: #6b7280; }
+
+/* FEATURE LIST */
+.feature-item {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.75rem;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(0,0,0,0.04);
+  margin-bottom: 1rem;
+  transition: transform 0.15s;
+}
+.feature-item:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+.feature-item .fi-header {
+  display: flex; align-items: center; gap: 0.75rem;
+  margin-bottom: 0.5rem; flex-wrap: wrap;
+}
+.feature-item .fi-num {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.78rem; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+.fi-num.alta { background: var(--red); }
+.fi-num.media { background: var(--orange); }
+.fi-num.baja { background: var(--gray-badge); }
+.feature-item h4 { font-size: 0.95rem; font-weight: 600; }
+.feature-item p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.55; }
+
+/* PRICING */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+.pricing-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 2rem;
+  box-shadow: var(--shadow);
+  border: 2px solid transparent;
+  position: relative;
+}
+.pricing-card.featured {
+  border-color: var(--coral);
+  box-shadow: var(--shadow-lg);
+}
+.pricing-card.featured::before {
+  content: 'RECOMENDADO';
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  background: var(--coral); color: #fff;
+  font-size: 0.68rem; font-weight: 700;
+  padding: 4px 14px; border-radius: 100px;
+  letter-spacing: 0.06em;
+}
+.pricing-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+.pricing-card .price {
+  font-size: 2.2rem; font-weight: 700;
+  color: var(--navy);
+  line-height: 1;
+}
+.pricing-card .price span { font-size: 0.9rem; color: var(--text-muted); font-weight: 400; }
+.pricing-card .price-sub { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+.pricing-card ul { list-style: none; padding: 0; }
+.pricing-card li {
+  padding: 0.3rem 0; font-size: 0.85rem;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.pricing-card li .ck { color: var(--green); font-weight: 700; }
+.pricing-card li .no { color: #d1d5db; }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; margin: 1.5rem 0; border-radius: var(--radius); box-shadow: var(--shadow); }
+table {
+  width: 100%; border-collapse: collapse;
+  background: var(--card);
+  font-size: 0.88rem;
+}
+th {
+  background: var(--navy); color: #fff;
+  text-align: left; padding: 0.85rem 1.25rem;
+  font-weight: 600; font-size: 0.8rem;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+td { padding: 0.75rem 1.25rem; border-bottom: 1px solid #f0f0f0; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafafa; }
+tr.highlight td { background: #fef2f0; font-weight: 600; }
+
+/* PROBLEMS */
+.problem-item {
+  display: flex; gap: 1rem; align-items: flex-start;
+  padding: 1rem 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.problem-item:last-child { border-bottom: none; }
+.problem-icon {
+  width: 32px; height: 32px;
+  background: #fef2f2; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; flex-shrink: 0;
+}
+.problem-item h4 { font-size: 0.9rem; font-weight: 600; }
+.problem-item p { font-size: 0.84rem; color: var(--text-muted); }
+
+/* EXECUTIVE */
+.exec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem; margin: 1.5rem 0;
+}
+.exec-card {
+  background: var(--navy);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  text-align: center;
+}
+.exec-card .num {
+  font-size: 2rem; font-weight: 700;
+  color: var(--coral); line-height: 1;
+}
+.exec-card p { font-size: 0.82rem; color: rgba(255,255,255,0.6); margin-top: 0.35rem; }
+
+/* PAYWALL */
+.paywall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem; margin: 1.5rem 0;
+}
+.paywall-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(0,0,0,0.04);
+}
+.paywall-card .pw-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.paywall-card h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.3rem; }
+.paywall-card p { font-size: 0.82rem; color: var(--text-muted); }
+
+/* DIVIDER */
+.divider { height: 1px; background: #e5e7eb; margin: 0; }
+
+/* FOOTER */
+footer {
+  background: var(--navy);
+  color: rgba(255,255,255,0.4);
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  font-size: 0.82rem;
+}
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .card-grid { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .exec-grid { grid-template-columns: repeat(2, 1fr); }
+  .paywall-grid { grid-template-columns: repeat(2, 1fr); }
+  section { padding: 3rem 0; }
+  .hero { padding: 3.5rem 1.5rem 3rem; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">75toFit</a>
+    <a href="#tiene">Lo que tiene</a>
+    <a href="#anadiria">Propuestas</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#problemas">Problemas</a>
+    <a href="#resumen">Resumen</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <h1>🏋️ 75to<span>Fit</span></h1>
+  <h1 style="font-size:clamp(1.2rem,3vw,1.8rem);color:rgba(255,255,255,0.8);margin-top:0.5rem;">Análisis Completo</h1>
+  <p>Revisión profunda de la app: lo que funciona, lo que falta, modelo de negocio y roadmap de mejoras.</p>
+</header>
+
+<!-- LO QUE TIENE -->
+<section id="tiene">
+  <div class="container">
+    <div class="section-title">✅ Lo que tiene (bien hecho)</div>
+    <div class="section-subtitle">El core de la app es sólido. Leandro ha currado.</div>
+    <div class="card-grid">
+      <div class="card">
+        <h3>💪 Core sólido</h3>
+        <ul>
+          <li>6 hábitos diarios fijos (comer sano, dormir, ejercicio, agua, leer, sin alcohol)</li>
+          <li>Racha de días consecutivos 🔥</li>
+          <li>Peso semanal con histórico</li>
+          <li>Foto del día + galería de progreso con peso superpuesto</li>
+          <li>Estado de ánimo diario (gráfico evolución)</li>
+          <li>Body composition tags en fotos (PE, CI, CA, BR, MU)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🏆 Social / Gamificación</h3>
+        <ul>
+          <li>Retos semanales con ranking (YouTube embed, participaciones con tiempo)</li>
+          <li>Comunidad tipo feed (posts, fotos, comentarios, reacciones ❤️🔥)</li>
+          <li>Ranking semanal con podio (General/Mis amigos, Global/Hombres/Mujeres)</li>
+          <li>Sistema de puntos (hábitos + retos + comunidad)</li>
+          <li>Logros e insignias (9 disponibles)</li>
+          <li>Niveles (actualmente nivel 1)</li>
+          <li>Tarjetas compartibles ("Mi Semana" / "Mi Racha") 🔥</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>👤 Perfil</h3>
+        <ul>
+          <li>Datos básicos, redes sociales, foto</li>
+          <li>Privacidad (peso y fotos "Solo tú")</li>
+          <li>Seguir a otros usuarios</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- LO QUE AÑADIRÍA -->
+<section id="anadiria">
+  <div class="container">
+    <div class="section-title">🚀 Lo que añadiría</div>
+    <div class="section-subtitle">16 propuestas organizadas por impacto en revenue, retención y engagement.</div>
+
+    <h3 style="margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem;">
+      <span class="badge badge-alta">ALTA</span> Revenue + Retención
+    </h3>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num alta">1</div>
+        <h4>Onboarding guiado</h4>
+        <span class="badge badge-alta">ALTA</span>
+      </div>
+      <p>La app no se explica sola. Necesita un flow de 3-4 pantallas al entrar: elige tus hábitos, pon tu peso objetivo, foto inicial. Retención día 1 sube brutal.</p>
+    </div>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num alta">2</div>
+        <h4>Peso OBJETIVO + gráfico hacia meta</h4>
+        <span class="badge badge-alta">ALTA</span>
+      </div>
+      <p>Tienes peso actual (98kg) pero no veo peso objetivo. El gráfico debería mostrar línea actual vs meta. "Te faltan 8kg" es más motivante que solo "98kg".</p>
+    </div>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num alta">3</div>
+        <h4>Notificaciones push inteligentes</h4>
+        <span class="badge badge-alta">ALTA</span>
+      </div>
+      <p>Recordatorio por la mañana ("¡Día 5! No rompas la racha 🔥"), por la noche si no has completado ("Te faltan 2 hábitos, aún estás a tiempo"). Esto es el 80% de la retención.</p>
+    </div>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num alta">4</div>
+        <h4>Grupos / Equipos privados</h4>
+        <span class="badge badge-alta">ALTA</span>
+      </div>
+      <p>Que puedas crear un grupo con tus amigos (empresa, gym, familia). Ranking entre grupos. Esto es un growth hack brutal — cada grupo trae 5-10 usuarios nuevos.</p>
+    </div>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num alta">5</div>
+        <h4>Hábitos personalizables (PRO)</h4>
+        <span class="badge badge-alta">ALTA</span>
+      </div>
+      <p>Ahora solo puedes elegir 1 positivo + 1 negativo extra. PRO debería dejar crear hábitos custom ilimitados (meditar, cold shower, journaling...).</p>
+    </div>
+
+    <h3 style="margin:2rem 0 1rem;display:flex;align-items:center;gap:0.5rem;">
+      <span class="badge badge-media">MEDIA</span> Engagement
+    </h3>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num media">6</div>
+        <h4>Reto semanal automático</h4>
+        <span class="badge badge-media">MEDIA</span>
+      </div>
+      <p>Que la app proponga retos, no solo Leandro. IA o pool de retos predefinidos que rotan.</p>
+    </div>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num media">7</div>
+        <h4>Progreso visual "before/after"</h4>
+        <span class="badge badge-media">MEDIA</span>
+      </div>
+      <p>Comparador de fotos lado a lado (semana 1 vs semana 10). La gente se muere por enseñar esto en redes.</p>
+    </div>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num media">8</div>
+        <h4>Streaks protegidas (PRO)</h4>
+        <span class="badge badge-media">MEDIA</span>
+      </div>
+      <p>"Congela tu racha 1 vez al mes" — la gente PAGA por no perder su streak (Duolingo lo ha demostrado).</p>
+    </div>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num media">9</div>
+        <h4>Estadísticas detalladas</h4>
+        <span class="badge badge-media">MEDIA</span>
+      </div>
+      <p>Porcentaje de cumplimiento por hábito, mejor/peor día de la semana, tendencias mensuales. Ahora solo hay grid verde/vacío.</p>
+    </div>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num media">10</div>
+        <h4>Integración Apple Health / Google Fit</h4>
+        <span class="badge badge-media">MEDIA</span>
+      </div>
+      <p>Pasos, agua, sueño automático. Menos fricción = más completados.</p>
+    </div>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num media">11</div>
+        <h4>Stories / Updates rápidos</h4>
+        <span class="badge badge-media">MEDIA</span>
+      </div>
+      <p>Al estilo BeReal pero fitness. Foto del entreno en &lt;10 seg. Feed más dinámico.</p>
+    </div>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num media">12</div>
+        <h4>Sistema de recompensas / tienda</h4>
+        <span class="badge badge-media">MEDIA</span>
+      </div>
+      <p>Los puntos ahora no sirven para nada visible. Avatares, frames, temas, badges exclusivos canjeables con puntos.</p>
+    </div>
+
+    <h3 style="margin:2rem 0 1rem;display:flex;align-items:center;gap:0.5rem;">
+      <span class="badge badge-baja">BAJA</span> Nice to have
+    </h3>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num baja">13</div>
+        <h4>Widget iOS/Android</h4>
+        <span class="badge badge-baja">BAJA</span>
+      </div>
+      <p>Ver hábitos del día sin abrir la app.</p>
+    </div>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num baja">14</div>
+        <h4>Dark mode</h4>
+        <span class="badge badge-baja">BAJA</span>
+      </div>
+      <p>Tema oscuro para uso nocturno.</p>
+    </div>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num baja">15</div>
+        <h4>Exportar datos (CSV/PDF)</h4>
+        <span class="badge badge-baja">BAJA</span>
+      </div>
+      <p>Para usuarios que quieren analizar su progreso fuera de la app.</p>
+    </div>
+
+    <div class="feature-item">
+      <div class="fi-header">
+        <div class="fi-num baja">16</div>
+        <h4>Invitar amigos con link dinámico</h4>
+        <span class="badge badge-baja">BAJA</span>
+      </div>
+      <p>Reward por referido — growth orgánico.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-title">💰 Modelo de pago y pricing</div>
+    <div class="section-subtitle">Los precios actuales están DEMASIADO BAJOS. Propuesta basada en benchmarks del mercado.</div>
+
+    <h3 style="margin-bottom:0.75rem;">Pricing actual</h3>
+    <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1.5rem;">
+      Mensual: <strong>$2.99/mes</strong> · Anual: <strong>$17.00/año</strong> ($1.41/mes, "53% descuento") · Features PRO: <span style="color:var(--red);font-weight:600;">placeholder, no definidas aún</span>
+    </p>
+
+    <h3 style="margin-bottom:0.75rem;">Benchmarks del mercado</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>App</th><th>Mensual</th><th>Anual</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Noom</td><td>$70/mes</td><td>$209/año</td></tr>
+          <tr><td>Streaks</td><td>$4.99 one-time</td><td>—</td></tr>
+          <tr><td>Habitica</td><td>$4.99/mes</td><td>$47.99/año</td></tr>
+          <tr><td>Strava</td><td>$11.99/mes</td><td>$79.99/año</td></tr>
+          <tr><td>Duolingo Plus</td><td>$12.99/mes</td><td>$83.99/año</td></tr>
+          <tr><td>Calm</td><td>$14.99/mes</td><td>$69.99/año</td></tr>
+          <tr class="highlight"><td><strong>75toFit (propuesta)</strong></td><td><strong>$5.99/mes</strong></td><td><strong>$35.99/año</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin:2rem 0 0.75rem;">Mi propuesta</h3>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <h3>FREE</h3>
+        <div class="price">$0 <span>/mes</span></div>
+        <div class="price-sub">Para siempre</div>
+        <ul>
+          <li><span class="ck">✓</span> 4 hábitos fijos (core del reto 75)</li>
+          <li><span class="ck">✓</span> Racha básica</li>
+          <li><span class="ck">✓</span> 1 reto semanal</li>
+          <li><span class="ck">✓</span> Comunidad (leer, no publicar)</li>
+          <li><span class="ck">✓</span> Ranking (ver, no competir)</li>
+          <li><span class="no">✗</span> <span style="color:#aaa">Hábitos personalizables</span></li>
+          <li><span class="no">✗</span> <span style="color:#aaa">Grupos privados</span></li>
+          <li><span class="no">✗</span> <span style="color:#aaa">Estadísticas avanzadas</span></li>
+        </ul>
+      </div>
+      <div class="pricing-card featured">
+        <h3>PRO</h3>
+        <div class="price">$5.99 <span>/mes</span></div>
+        <div class="price-sub">o $35.99/año ($2.99/mes)</div>
+        <ul>
+          <li><span class="ck">✓</span> Hábitos personalizables ilimitados</li>
+          <li><span class="ck">✓</span> Editar días pasados</li>
+          <li><span class="ck">✓</span> Retos anteriores desbloqueados</li>
+          <li><span class="ck">✓</span> Publicar en comunidad</li>
+          <li><span class="ck">✓</span> Grupos privados (hasta 3)</li>
+          <li><span class="ck">✓</span> Before/after comparador</li>
+          <li><span class="ck">✓</span> Estadísticas avanzadas</li>
+          <li><span class="ck">✓</span> Congelar racha (1x/mes)</li>
+          <li><span class="ck">✓</span> Fotos de progreso ilimitadas</li>
+          <li><span class="ck">✓</span> Widget</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:1.5rem;background:#fefce8;border-color:#fde68a;">
+      <h3>💡 Por qué subir precio</h3>
+      <p style="font-size:0.9rem;">A <strong>$2.99</strong> necesitas <strong>3.350 suscriptores</strong> para hacer 10K€/mes.<br>
+      A <strong>$5.99</strong> necesitas <strong>1.670</strong>. Y $5.99 sigue siendo barato — es un café.</p>
+    </div>
+
+    <h3 style="margin:2rem 0 0.75rem;">Propuesta de paywall (4 features clave)</h3>
+    <div class="paywall-grid">
+      <div class="paywall-card">
+        <div class="pw-icon">✨</div>
+        <h4>Hábitos personalizados</h4>
+        <p>Crea los tuyos propios</p>
+      </div>
+      <div class="paywall-card">
+        <div class="pw-icon">🔒</div>
+        <h4>Congela tu racha</h4>
+        <p>No pierdas tu progreso</p>
+      </div>
+      <div class="paywall-card">
+        <div class="pw-icon">📊</div>
+        <h4>Estadísticas avanzadas</h4>
+        <p>Conoce tus patrones</p>
+      </div>
+      <div class="paywall-card">
+        <div class="pw-icon">👥</div>
+        <h4>Grupos privados</h4>
+        <p>Compite con tu crew</p>
+      </div>
+    </div>
+    <p style="font-size:0.88rem;color:var(--text-muted);margin-top:0.75rem;">Free trial de 7 días antes de cobrar. Conversión típica: 5-15%.</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROBLEMAS -->
+<section id="problemas">
+  <div class="container">
+    <div class="section-title">⚠️ Problemas que veo</div>
+    <div class="section-subtitle">Issues que hay que resolver antes de escalar.</div>
+    <div class="card">
+      <div class="problem-item">
+        <div class="problem-icon">🚨</div>
+        <div>
+          <h4>Paywall con placeholder</h4>
+          <p>Muestra "Feature name #1, #2..." — Eso nunca puede salir en producción.</p>
+        </div>
+      </div>
+      <div class="problem-item">
+        <div class="problem-icon">👥</div>
+        <div>
+          <h4>Solo 4 usuarios activos</h4>
+          <p>Eric, Leandro, Ali baba, Enrique Panceta — Normal en beta, pero la comunidad necesita masa crítica (~50 users).</p>
+        </div>
+      </div>
+      <div class="problem-item">
+        <div class="problem-icon">🤖</div>
+        <div>
+          <h4>Cuenta de test visible</h4>
+          <p>"Ali baba" con 200cm y 120kg, Mujer — Parece cuenta de test que no debería estar visible.</p>
+        </div>
+      </div>
+      <div class="problem-item">
+        <div class="problem-icon">🔒</div>
+        <div>
+          <h4>Hábitos fijos</h4>
+          <p>No hay personalización — todos tienen los mismos 6 hábitos.</p>
+        </div>
+      </div>
+      <div class="problem-item">
+        <div class="problem-icon">🚪</div>
+        <div>
+          <h4>Sin onboarding</h4>
+          <p>La app no se explica sola al primer uso.</p>
+        </div>
+      </div>
+      <div class="problem-item">
+        <div class="problem-icon">📅</div>
+        <div>
+          <h4>Datos incorrectos en perfil test</h4>
+          <p>Nacimiento dice 1986 (Eric nació en 1990).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RESUMEN EJECUTIVO -->
+<section id="resumen">
+  <div class="container">
+    <div class="section-title">🎯 Resumen ejecutivo</div>
+    <div class="section-subtitle">La app tiene un core MUY sólido. El loop de hábitos + retos + ranking + comunidad es adictivo.</div>
+
+    <div class="card" style="margin-bottom:1.5rem;">
+      <h3>Las 5 prioridades</h3>
+      <ol style="padding-left:1.25rem;">
+        <li style="padding:0.35rem 0;font-size:0.92rem;"><strong>Definir el PRO real</strong> — no placeholder</li>
+        <li style="padding:0.35rem 0;font-size:0.92rem;"><strong>Subir precio</strong> — $5.99/mes mínimo</li>
+        <li style="padding:0.35rem 0;font-size:0.92rem;"><strong>Onboarding + notificaciones</strong> — retención</li>
+        <li style="padding:0.35rem 0;font-size:0.92rem;"><strong>Grupos privados</strong> — growth viral</li>
+        <li style="padding:0.35rem 0;font-size:0.92rem;"><strong>Peso objetivo</strong> — motivación</li>
+      </ol>
+    </div>
+
+    <h3 style="margin-bottom:1rem;">Proyección de ingresos</h3>
+    <div class="exec-grid">
+      <div class="exec-card">
+        <div class="num">10K</div>
+        <p>usuarios</p>
+        <div style="font-size:1.3rem;font-weight:700;color:#fff;margin-top:0.5rem;">$18K<span style="font-size:0.8rem;color:rgba(255,255,255,0.5)">/año</span></div>
+        <p>5% conversión PRO a $36/año</p>
+      </div>
+      <div class="exec-card">
+        <div class="num">50K</div>
+        <p>usuarios</p>
+        <div style="font-size:1.3rem;font-weight:700;color:#fff;margin-top:0.5rem;">$90K<span style="font-size:0.8rem;color:rgba(255,255,255,0.5)">/año</span></div>
+        <p>5% conversión PRO a $36/año</p>
+      </div>
+      <div class="exec-card">
+        <div class="num">100K</div>
+        <p>usuarios</p>
+        <div style="font-size:1.3rem;font-weight:700;color:#fff;margin-top:0.5rem;">$180K<span style="font-size:0.8rem;color:rgba(255,255,255,0.5)">/año</span></div>
+        <p>5% conversión PRO a $36/año</p>
+      </div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg,var(--navy),var(--navy-light));color:#fff;margin-top:1rem;">
+      <p style="font-size:0.95rem;color:rgba(255,255,255,0.8);">
+        Con la audiencia de YouTube + BLV, llegar a <strong style="color:var(--coral);">10-50K descargas es viable</strong>. El producto está listo para escalar — solo necesita definir el modelo PRO y optimizar retención.
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>75toFit — Análisis Completo · Marzo 2026</p>
+</footer>
+
+</body>
+</html>
